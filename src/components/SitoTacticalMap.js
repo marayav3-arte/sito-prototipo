@@ -171,6 +171,11 @@ export default function SitoTacticalMap({
   const { workOrders } = useWorkOrders();
   const isContratista = activeRole === 'OPERATIVO';
 
+  // Detección síncrona de móvil/tablet (disponible desde el primer render)
+  const isMobileDevice = typeof window !== 'undefined'
+    && ('ontouchstart' in window || navigator.maxTouchPoints > 0)
+    && Math.min(window.screen.width, window.screen.height) <= 1024;
+
   // ─── Mode: MANDANTE | CONTRATISTA | EMERGENCIA ────────────────────────────
   const [mapMode, setMapMode] = useState('MANDANTE');
 
@@ -284,7 +289,8 @@ export default function SitoTacticalMap({
       const result = dijkstra(originId, otTargetAsset.nodeId);
       setSelectedAssetId(otTargetAsset.id);
       setRouteResult(result);
-      setShowAssetPanel(true);
+      // En móvil/tablet no abrir la tarjeta flotante automáticamente
+      if (!isMobileDevice) setShowAssetPanel(true);
     } else if (!isContratista) {
       // MANDANTE: clear auto-routes, restore manual selection
       setRouteResult(null);
