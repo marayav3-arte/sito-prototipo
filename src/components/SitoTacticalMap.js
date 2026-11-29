@@ -176,6 +176,21 @@ export default function SitoTacticalMap({
     && ('ontouchstart' in window || navigator.maxTouchPoints > 0)
     && Math.min(window.screen.width, window.screen.height) <= 1024;
 
+  // Orientación reactiva para cabecera compacta en landscape
+  const [isLandscapeMap, setIsLandscapeMap] = useState(
+    typeof window !== 'undefined' ? window.innerWidth > window.innerHeight : false
+  );
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onOri = () => setIsLandscapeMap(window.innerWidth > window.innerHeight);
+    window.addEventListener('resize', onOri);
+    window.addEventListener('orientationchange', onOri);
+    return () => {
+      window.removeEventListener('resize', onOri);
+      window.removeEventListener('orientationchange', onOri);
+    };
+  }, []);
+
   // ─── Mode: MANDANTE | CONTRATISTA | EMERGENCIA ────────────────────────────
   const [mapMode, setMapMode] = useState('MANDANTE');
 
@@ -621,9 +636,16 @@ Contacta a tu supervisor.</Text>
             )}
 
             {/* Floating header */}
-            <View style={[styles.mapFloatingHeader, mapMode === 'EMERGENCIA' && { borderColor: '#FF4500' }]}>
+            <View style={[
+              styles.mapFloatingHeader,
+              mapMode === 'EMERGENCIA' && { borderColor: '#FF4500' },
+              isMobileDevice && isLandscapeMap && { height: 36, paddingHorizontal: 8 },
+            ]}>
               <Target color={mapMode === 'EMERGENCIA' ? '#FF4500' : '#00E5FF'} size={14} style={{ marginRight: 6 }} />
-              <Text style={styles.mapFloatingHeaderText}>MAPA DE LA PLANTA — S.I.T.O. v1.0</Text>
+              <Text style={[
+                styles.mapFloatingHeaderText,
+                isMobileDevice && isLandscapeMap && { fontSize: 10 },
+              ]}>MAPA DE LA PLANTA — S.I.T.O. v1.0</Text>
               {selectedAsset && (
                 <View style={styles.mapSelectedBadge}>
                   <Text style={styles.mapSelectedBadgeText}>▶ {selectedAsset.id}: {selectedAsset.name}</Text>
