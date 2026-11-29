@@ -1,10 +1,28 @@
 // =============================================================================
 // MobileMapDrawer.js — Envoltorio abatible para el panel lateral del Mapa 3D
-// forwardRef + useImperativeHandle expone toggle() al padre (SitoTacticalMap)
-// para que en landscape el boton quede integrado en la barra superior.
+// forwardRef + useImperativeHandle expone toggle() al padre (SitoTacticalMap).
+// En landscape: boton integrado en la barra superior (hideToggleBtn=true).
+// Al cerrar o desmontar: fuerza retorno a vista vertical (portrait).
 // SIN transform:rotate — el Canvas WebGL no se rompe.
 // =============================================================================
 import React, { useState, useEffect, useImperativeHandle, forwardRef } from "react";
+
+// Regresa a portrait y sale de fullscreen (sin CSS rotate)
+const forceReturnToPortrait = async () => {
+  try {
+    if (window.screen?.orientation?.lock) {
+      await window.screen.orientation.lock("portrait");
+    }
+  } catch (e) {}
+  try {
+    if (window.screen?.orientation?.unlock) {
+      window.screen.orientation.unlock();
+    }
+    if (document.fullscreenElement && document.exitFullscreen) {
+      await document.exitFullscreen();
+    }
+  } catch (e) {}
+};
 
 const MobileMapDrawer = forwardRef(function MobileMapDrawer(
   {
@@ -13,7 +31,7 @@ const MobileMapDrawer = forwardRef(function MobileMapDrawer(
     onBack,
     backLabel     = "\u2190 VOLVER",
     onOpenChange,   // callback(isOpen, isLandscape)
-    hideToggleBtn = false, // padre controla el boton toggle (ej. en la barra superior)
+    hideToggleBtn = false,
   },
   ref
 ) {
@@ -37,15 +55,29 @@ const MobileMapDrawer = forwardRef(function MobileMapDrawer(
     };
   }, []);
 
+  // Retorno a portrait al desmontar (cambio de pestana sin cerrar el drawer)
+  useEffect(() => {
+    return () => { forceReturnToPortrait(); };
+  }, []);
+
   // Notificar al padre cuando cambia estado
   useEffect(() => {
     if (onOpenChange) onOpenChange(isOpen, isLandscape);
   }, [isOpen, isLandscape, onOpenChange]);
 
-  // Exponer toggle() al padre via ref
+  // Exponer toggle() y close() al padre via ref
   useImperativeHandle(ref, () => ({
-    toggle: () => setIsOpen(o => !o),
-    close:  () => setIsOpen(false),
+    toggle: () => {
+      setIsOpen(o => {
+        const next = !o;
+        if (!next) forceReturnToPortrait();
+        return next;
+      });
+    },
+    close: () => {
+      setIsOpen(false);
+      forceReturnToPortrait();
+    },
     isOpen,
   }), [isOpen]);
 
@@ -53,11 +85,13 @@ const MobileMapDrawer = forwardRef(function MobileMapDrawer(
   const handleDrawerClick = (e) => {
     if (e.target.closest("button") || e.target.closest("[data-asset]")) {
       setIsOpen(false);
+      forceReturnToPortrait();
     }
   };
 
-  // Toggle + orientacion nativa landscape (sin rotate CSS)
-  const doToggle = async (next) => {
+  // Toggle + orientacion landscape al abrir / portrait al cerrar
+  const doToggle = async () => {
+    const next = !isOpen;
     setIsOpen(next);
     if (next) {
       try {
@@ -67,21 +101,16 @@ const MobileMapDrawer = forwardRef(function MobileMapDrawer(
           await window.screen.orientation.lock("landscape");
       } catch (e) { /* no-op */ }
     } else {
-      try {
-        if (window.screen?.orientation?.unlock) window.screen.orientation.unlock();
-        if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
-      } catch (e) { /* no-op */ }
+      await forceReturnToPortrait();
     }
   };
-
-  const handleToggle = () => doToggle(!isOpen);
 
   // Escritorio: renderiza children tal cual
   if (!isMobile) return children;
 
   // ── POSICIONES segun orientacion ──────────────────────────────────────────
   const drawerStyle = isLandscape
-    ? {   // Columna lateral — el boton toggle esta en la barra superior (hideToggleBtn)
+    ? {   // Columna lateral — boton toggle en la barra superior (hideToggleBtn)
         position:        "fixed",
         top:             "8px",
         left:            "12px",
@@ -120,12 +149,12 @@ const MobileMapDrawer = forwardRef(function MobileMapDrawer(
 
   return (
     <>
-      {/* FAB buttons — solo si el padre NO los maneja (portrait o sin hideToggleBtn) */}
+      {/* FAB buttons — solo si el padre NO los maneja en la barra superior */}
       {!hideToggleBtn && (
         <div style={{ ...css.fabRow, top: isLandscape ? "40px" : "50px" }}>
           <button
             style={{ ...css.fab, ...(isLandscape ? css.fabCompact : {}) }}
-            onClick={handleToggle}
+            onClick={doToggle}
           >
             {isOpen ? "\u2715 CERRAR" : label}
           </button>
