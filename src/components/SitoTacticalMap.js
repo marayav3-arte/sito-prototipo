@@ -368,7 +368,6 @@ export default function SitoTacticalMap({
           {/* ── LEFT SIDEBAR: MobileMapDrawer (abatible en movil) */}
           <MobileMapDrawer
             label={isContratista ? '☰ OT / RUTA' : '☰ ACTIVOS'}
-            onBack={tabMode && onNavigateToInicio ? onNavigateToInicio : onClose}
           >
           <View style={styles.leftSidebar}>
             {/* Header */}
