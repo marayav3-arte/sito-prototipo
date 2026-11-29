@@ -1,13 +1,14 @@
 // =============================================================================
 // MobileMapDrawer.js — Envoltorio abatible para el panel lateral del Mapa 3D
 // En escritorio: renderiza children sin cambios.
-// En movil/tablet: inicia CERRADO, muestra boton flotante y abre drawer
-// superpuesto SIN transform:rotate (que rompe el Canvas WebGL/Three.js).
+// En movil/tablet: inicia CERRADO. Los botones flotantes y el drawer usan
+// elementos HTML nativos (div) con position:fixed/zIndex:9999 para garantizar
+// visibilidad real sobre el Canvas WebGL — StyleSheet RN no es suficiente aqui.
 // =============================================================================
 import React, { useState, useEffect } from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { Text, TouchableOpacity, StyleSheet } from "react-native";
 
-export default function MobileMapDrawer({ children, label = "☰ PANEL", onBack, backLabel = "← VOLVER" }) {
+export default function MobileMapDrawer({ children, label = "\u2630 PANEL", onBack, backLabel = "\u2190 VOLVER" }) {
   const [isMobile, setIsMobile] = useState(false);
   const [isOpen,   setIsOpen]   = useState(false);
 
@@ -18,92 +19,107 @@ export default function MobileMapDrawer({ children, label = "☰ PANEL", onBack,
     setIsMobile(hasTouch && smallSide <= 1024);
   }, []);
 
-  // Escritorio: sin cambios
+  // Escritorio: renderiza children tal cual, sin ningun envoltorio
   if (!isMobile) return children;
 
-  // Movil/tablet: FAB + drawer superpuesto
+  // ── MOVIL / TABLET ──────────────────────────────────────────────────────────
   return (
-    <View style={dr.wrapper} pointerEvents="box-none">
-      {/* Botones flotantes siempre visibles */}
-      <View style={dr.fabRow} pointerEvents="box-none">
-        <TouchableOpacity style={dr.fab} onPress={() => setIsOpen(o => !o)} activeOpacity={0.85}>
-          <Text style={dr.fabText}>{isOpen ? "✕ CERRAR" : label}</Text>
-        </TouchableOpacity>
+    <>
+      {/* ── BOTONES FLOTANTES (siempre visibles, esq. superior izquierda) ── */}
+      <div style={css.fabCol}>
+        {/* Toggle drawer */}
+        <button style={css.fab} onClick={() => setIsOpen(o => !o)}>
+          {isOpen ? "\u2715 CERRAR" : label}
+        </button>
+        {/* Volver */}
         {onBack && (
-          <TouchableOpacity style={[dr.fab, dr.fabBack]} onPress={onBack} activeOpacity={0.85}>
-            <Text style={[dr.fabText, { color: "#06B6D4" }]}>{backLabel}</Text>
-          </TouchableOpacity>
+          <button style={{ ...css.fab, ...css.fabBack }} onClick={onBack}>
+            {backLabel}
+          </button>
         )}
-      </View>
+      </div>
 
-      {/* Drawer superpuesto - solo cuando isOpen */}
+      {/* ── DRAWER FLOTANTE (solo cuando isOpen) ─────────────────────────── */}
       {isOpen && (
-        <View style={dr.drawer}>
-          <TouchableOpacity style={dr.drawerClose} onPress={() => setIsOpen(false)} activeOpacity={0.85}>
-            <Text style={dr.drawerCloseText}>✕ OCULTAR MENU</Text>
-          </TouchableOpacity>
-          <View style={dr.drawerContent}>{children}</View>
-        </View>
+        <div style={css.drawer}>
+          {/* Boton cerrar */}
+          <button style={css.closeBtn} onClick={() => setIsOpen(false)}>
+            \u2715 OCULTAR MENU
+          </button>
+          {/* Contenido del panel */}
+          <div style={css.drawerContent}>
+            {children}
+          </div>
+        </div>
       )}
-    </View>
+    </>
   );
 }
 
-const dr = StyleSheet.create({
-  wrapper: {
-    position: "absolute",
-    top: 0, left: 0, bottom: 0,
-    zIndex: 100,
-    pointerEvents: "box-none",
-  },
-  fabRow: {
-    position: "absolute",
-    top: 12, left: 12,
-    zIndex: 110,
+// ── ESTILOS CSS INLINE (web-native) — no StyleSheet para garantizar zIndex ──
+const css = {
+  fabCol: {
+    position: "fixed",
+    top: "12px",
+    left: "12px",
+    display: "flex",
     flexDirection: "column",
-    gap: 8,
+    gap: "8px",
+    zIndex: 9999,
+    pointerEvents: "auto",
   },
   fab: {
-    backgroundColor: "rgba(5,13,26,0.92)",
-    borderWidth: 1.5,
-    borderColor: "#FFE000",
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    minHeight: 46,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  fabBack: { borderColor: "#06B6D4" },
-  fabText: {
+    backgroundColor: "rgba(5,13,26,0.93)",
+    border: "1.5px solid #FFE000",
+    borderRadius: "10px",
     color: "#FFE000",
-    fontSize: 13,
+    fontSize: "13px",
     fontWeight: "900",
-    letterSpacing: 0.5,
+    letterSpacing: "0.5px",
+    padding: "11px 14px",
+    minHeight: "46px",
+    cursor: "pointer",
+    whiteSpace: "nowrap",
+  },
+  fabBack: {
+    borderColor: "#06B6D4",
+    color: "#06B6D4",
   },
   drawer: {
-    position: "absolute",
-    top: 0, left: 0, bottom: 0,
-    width: "85%",
-    maxWidth: 330,
-    backgroundColor: "#0B0F17",
-    zIndex: 120,
+    position: "fixed",
+    top: "70px",
+    left: "12px",
+    width: "86vw",
+    maxWidth: "340px",
+    maxHeight: "72vh",
     overflowY: "auto",
-    borderRightWidth: 2,
-    borderRightColor: "#06B6D4",
+    backgroundColor: "#0B0F17",
+    border: "1px solid #F59E0B",
+    borderRadius: "12px",
+    padding: "0",
+    zIndex: 9999,
+    display: "flex",
+    flexDirection: "column",
+    boxShadow: "0 8px 32px rgba(0,0,0,0.6)",
   },
-  drawerClose: {
+  closeBtn: {
     backgroundColor: "#06B6D4",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    alignItems: "center",
-    marginBottom: 4,
-  },
-  drawerCloseText: {
     color: "#000000",
     fontWeight: "900",
-    fontSize: 13,
-    letterSpacing: 0.5,
+    fontSize: "13px",
+    letterSpacing: "0.5px",
+    border: "none",
+    borderRadius: "10px 10px 0 0",
+    padding: "12px 16px",
+    cursor: "pointer",
+    width: "100%",
+    textAlign: "center",
+    flexShrink: 0,
   },
-  drawerContent: { flex: 1 },
-});
+  drawerContent: {
+    flex: 1,
+    overflowY: "auto",
+    color: "#F8FAFC",
+    width: "100%",
+  },
+};
