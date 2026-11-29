@@ -191,6 +191,14 @@ export default function SitoTacticalMap({
     };
   }, []);
 
+  // Estado del drawer (MobileMapDrawer notifica via onOpenChange)
+  const [drawerOpen,      setDrawerOpen]      = useState(false);
+  const [drawerLandscape, setDrawerLandscape]  = useState(false);
+  const handleDrawerChange = useCallback((open, landscape) => {
+    setDrawerOpen(open);
+    setDrawerLandscape(landscape);
+  }, []);
+
   // ─── Mode: MANDANTE | CONTRATISTA | EMERGENCIA ────────────────────────────
   const [mapMode, setMapMode] = useState('MANDANTE');
 
@@ -368,6 +376,7 @@ export default function SitoTacticalMap({
           {/* ── LEFT SIDEBAR: MobileMapDrawer (abatible en movil) */}
           <MobileMapDrawer
             label={isContratista ? '☰ OT / RUTA' : '☰ ACTIVOS'}
+            onOpenChange={handleDrawerChange}
           >
           <View style={styles.leftSidebar}>
             {/* Header */}
@@ -623,6 +632,16 @@ Contacta a tu supervisor.</Text>
           </MobileMapDrawer>
 
           {/* ── RIGHT MAP CANVAS AREA ─────────────────────────────────── */}
+          <div style={isMobileDevice && drawerOpen && drawerLandscape ? {
+            marginLeft: 'calc(clamp(260px, 36vw, 330px) + 16px)',
+            width: 'calc(100% - clamp(260px, 36vw, 330px) - 16px)',
+            transition: 'all 0.25s ease',
+            display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0,
+          } : {
+            marginLeft: 0, width: '100%',
+            transition: 'all 0.25s ease',
+            display: 'flex', flexDirection: 'column', flex: 1,
+          }}>
           <View style={styles.mapCanvasArea}>
 
             {/* 🚨 EMERGENCY BANNER — pulsing, only in EMERGENCIA mode */}
@@ -885,6 +904,7 @@ Contacta a tu supervisor.</Text>
             </View>
 
           </View>
+          </div>
         </View>
       </View>
     </>
