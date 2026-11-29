@@ -114,7 +114,7 @@ const MobileMapDrawer = forwardRef(function MobileMapDrawer(
         position:        "fixed",
         top:             "8px",
         left:            "12px",
-        bottom:          "54px",
+        bottom:          "8px",   // tab bar oculto en landscape → columna llega al borde
         width:           "36vw",
         minWidth:        "260px",
         maxWidth:        "330px",

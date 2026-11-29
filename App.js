@@ -50,6 +50,26 @@ function AppNavigation() {
   // PROMPT 21: Selected Role state (null by default for Landing Entrance View)
   const [activeRole, setActiveRole] = useState(null); // null, 'MANDANTE', or 'OPERATIVO'
 
+  // Detectar landscape para ocultar tab bar en mapa horizontal
+  const [isLandscape, setIsLandscape] = React.useState(
+    typeof window !== 'undefined' ? window.innerWidth > window.innerHeight : false
+  );
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onOri = () => setIsLandscape(window.innerWidth > window.innerHeight);
+    window.addEventListener('resize', onOri);
+    window.addEventListener('orientationchange', onOri);
+    return () => {
+      window.removeEventListener('resize', onOri);
+      window.removeEventListener('orientationchange', onOri);
+    };
+  }, []);
+
+  // Detectar movil/tablet sincronamente
+  const isMobileDevice = typeof window !== 'undefined'
+    && ('ontouchstart' in window || navigator.maxTouchPoints > 0)
+    && Math.min(window.screen.width, window.screen.height) <= 1024;
+
   // Transversal Modals Visibility States
   const [radioModalVisible, setRadioModalVisible] = useState(false);
   const [mapModalVisible, setMapModalVisible] = useState(false);
@@ -90,14 +110,16 @@ function AppNavigation() {
           },
           headerTitleAlign: 'center',
           
-          tabBarStyle: {
-            backgroundColor: COLORS.surface,
-            borderTopWidth: 2,
-            borderTopColor: COLORS.border,
-            height: 75,
-            paddingTop: 8,
-            paddingBottom: 12,
-          },
+          tabBarStyle: (isMobileDevice && isLandscape && route.name === 'Mapa de la planta')
+            ? { display: 'none' }
+            : {
+                backgroundColor: COLORS.surface,
+                borderTopWidth: 2,
+                borderTopColor: COLORS.border,
+                height: 75,
+                paddingTop: 8,
+                paddingBottom: 12,
+              },
           tabBarActiveTintColor: COLORS.yellow,
           tabBarInactiveTintColor: COLORS.textSecondary,
           tabBarLabelStyle: {
