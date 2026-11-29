@@ -854,16 +854,15 @@ Contacta a tu supervisor.</Text>
                 </View>
               )}
 
+              {/* Leyenda superpuesta — no roba altura al visor */}
+              <View style={styles.mapFooter}>
+                <Text style={styles.mapFooterText}>
+                  🟠 Área Seca   🔵 Húmeda   🟣 Relaves
+                </Text>
+                <Text style={styles.mapFooterVersion}>© MAINT-OS</Text>
+              </View>
             </View>
 
-            {/* Map footer bar */}
-            <View style={styles.mapFooter}>
-              <Text style={styles.mapFooterText}>
-                🟠 Área Seca &nbsp;&nbsp; 🔵 Área Húmeda &nbsp;&nbsp; 🟣 Procesos / Relaves &nbsp;&nbsp;
-                ─── Walkway &nbsp; - - - Bridge &nbsp; · · · Dirt Road
-              </Text>
-              <Text style={styles.mapFooterVersion}>S.I.T.O. v1.0 | Planta Concentradora | © MAINT-OS</Text>
-            </View>
           </View>
         </View>
       </View>
@@ -1362,16 +1361,19 @@ const styles = StyleSheet.create({
 
   // ── MAP FOOTER ─────────────────────────────────────────────────
   mapFooter: {
+    position: 'absolute',
+    bottom: 8,
+    left: 8,
+    right: 8,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#000A16',
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderTopWidth: 1,
-    borderTopColor: '#1A2D45',
-    flexWrap: 'wrap',
+    backgroundColor: 'rgba(11,15,23,0.78)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
     gap: 4,
+    zIndex: 20,
   },
   mapFooterText: {
     color: '#6A84A0',
