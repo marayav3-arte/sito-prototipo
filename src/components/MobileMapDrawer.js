@@ -1,12 +1,11 @@
 // =============================================================================
 // MobileMapDrawer.js — Envoltorio abatible para el panel lateral del Mapa 3D
 // En escritorio: renderiza children sin cambios.
-// En movil/tablet: inicia CERRADO. Los botones flotantes y el drawer usan
-// elementos HTML nativos (div) con position:fixed/zIndex:9999 para garantizar
-// visibilidad real sobre el Canvas WebGL — StyleSheet RN no es suficiente aqui.
+// En movil/tablet: botones compactos EN FILA debajo del titulo (top:50px),
+// drawer flotante en top:96px. Usa divs/buttons nativos con position:fixed
+// para garantizar visibilidad sobre el Canvas WebGL.
 // =============================================================================
 import React, { useState, useEffect } from "react";
-import { Text, TouchableOpacity, StyleSheet } from "react-native";
 
 export default function MobileMapDrawer({ children, label = "\u2630 PANEL", onBack, backLabel = "\u2190 VOLVER" }) {
   const [isMobile, setIsMobile] = useState(false);
@@ -19,19 +18,17 @@ export default function MobileMapDrawer({ children, label = "\u2630 PANEL", onBa
     setIsMobile(hasTouch && smallSide <= 1024);
   }, []);
 
-  // Escritorio: renderiza children tal cual, sin ningun envoltorio
+  // Escritorio: renderiza children tal cual
   if (!isMobile) return children;
 
   // ── MOVIL / TABLET ──────────────────────────────────────────────────────────
   return (
     <>
-      {/* ── BOTONES FLOTANTES (siempre visibles, esq. superior izquierda) ── */}
-      <div style={css.fabCol}>
-        {/* Toggle drawer */}
+      {/* ── FILA DE BOTONES compactos debajo del titulo (top: 50px) ── */}
+      <div style={css.fabRow}>
         <button style={css.fab} onClick={() => setIsOpen(o => !o)}>
           {isOpen ? "\u2715 CERRAR" : label}
         </button>
-        {/* Volver */}
         {onBack && (
           <button style={{ ...css.fab, ...css.fabBack }} onClick={onBack}>
             {backLabel}
@@ -39,14 +36,12 @@ export default function MobileMapDrawer({ children, label = "\u2630 PANEL", onBa
         )}
       </div>
 
-      {/* ── DRAWER FLOTANTE (solo cuando isOpen) ─────────────────────────── */}
+      {/* ── DRAWER (top: 96px, debajo de la fila de botones) ── */}
       {isOpen && (
         <div style={css.drawer}>
-          {/* Boton cerrar */}
           <button style={css.closeBtn} onClick={() => setIsOpen(false)}>
             \u2715 OCULTAR MENU
           </button>
-          {/* Contenido del panel */}
           <div style={css.drawerContent}>
             {children}
           </div>
@@ -56,14 +51,16 @@ export default function MobileMapDrawer({ children, label = "\u2630 PANEL", onBa
   );
 }
 
-// ── ESTILOS CSS INLINE (web-native) — no StyleSheet para garantizar zIndex ──
+// ── ESTILOS CSS INLINE (position:fixed garantiza visibilidad sobre WebGL) ──
 const css = {
-  fabCol: {
+  // Fila horizontal de botones — debajo del titulo, top:50px
+  fabRow: {
     position: "fixed",
-    top: "12px",
+    top: "50px",
     left: "12px",
     display: "flex",
-    flexDirection: "column",
+    flexDirection: "row",
+    alignItems: "center",
     gap: "8px",
     zIndex: 9999,
     pointerEvents: "auto",
@@ -71,13 +68,13 @@ const css = {
   fab: {
     backgroundColor: "rgba(5,13,26,0.93)",
     border: "1.5px solid #FFE000",
-    borderRadius: "10px",
+    borderRadius: "8px",
     color: "#FFE000",
-    fontSize: "13px",
+    fontSize: "12px",
     fontWeight: "900",
-    letterSpacing: "0.5px",
-    padding: "11px 14px",
-    minHeight: "46px",
+    letterSpacing: "0.4px",
+    padding: "8px 12px",
+    minHeight: "38px",
     cursor: "pointer",
     whiteSpace: "nowrap",
   },
@@ -85,9 +82,10 @@ const css = {
     borderColor: "#06B6D4",
     color: "#06B6D4",
   },
+  // Drawer — arranca en top:96px (debajo de titulo 44px + fila botones ~38px + gap 14px)
   drawer: {
     position: "fixed",
-    top: "70px",
+    top: "96px",
     left: "12px",
     width: "86vw",
     maxWidth: "340px",
@@ -96,7 +94,6 @@ const css = {
     backgroundColor: "#0B0F17",
     border: "1px solid #F59E0B",
     borderRadius: "12px",
-    padding: "0",
     zIndex: 9999,
     display: "flex",
     flexDirection: "column",
@@ -110,7 +107,7 @@ const css = {
     letterSpacing: "0.5px",
     border: "none",
     borderRadius: "10px 10px 0 0",
-    padding: "12px 16px",
+    padding: "10px 16px",
     cursor: "pointer",
     width: "100%",
     textAlign: "center",
