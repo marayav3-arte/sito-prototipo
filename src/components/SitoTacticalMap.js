@@ -938,43 +938,83 @@ Contacta a tu supervisor.</Text>
               overflowY: 'auto',
               backgroundColor: '#0B0F17',
               borderTop: '1px solid #38BDF8',
-              padding: '10px 12px',
+              padding: '6px 10px',
               zIndex: 85,
               boxSizing: 'border-box',
               flexShrink: 0,
             }}>
-              {/* Header con boton cerrar */}
-              <div style={{ display:'flex', flexDirection:'row', alignItems:'center', gap:6, marginBottom:6 }}>
-                <div style={{ width:8, height:8, borderRadius:4, backgroundColor: AREA_COLORS[selectedAsset.area] || '#00E5FF', flexShrink:0 }} />
-                <span style={{ color:'#00E5FF', fontSize:12, fontWeight:900, letterSpacing:0.5, flex:1 }}>{selectedAsset.id}</span>
-                <span style={{ color:'#6A84A0', fontSize:10, flex:2 }}>{selectedAsset.area}</span>
+              {/* ── ENCABEZADO COMPACTO (1 fila) ───────────────────────── */}
+              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'6px', gap:6 }}>
+                <div style={{ display:'flex', alignItems:'center', gap:6, minWidth:0 }}>
+                  <div style={{ width:8, height:8, borderRadius:4, backgroundColor: AREA_COLORS[selectedAsset.area] || '#00E5FF', flexShrink:0 }} />
+                  <span style={{ color:'#00E5FF', fontSize:12, fontWeight:900, letterSpacing:0.4, whiteSpace:'nowrap' }}>{selectedAsset.id}</span>
+                  <span style={{ color:'#E2E8F0', fontSize:12, fontWeight:700, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}> · {selectedAsset.name}</span>
+                  <span style={{ color:'#6A84A0', fontSize:10, whiteSpace:'nowrap' }}>{selectedAsset.area}</span>
+                </div>
                 <button
                   onClick={() => setShowAssetPanel(false)}
-                  style={{ background:'none', border:'none', cursor:'pointer', color:'#FFFFFF', padding:'2px 6px', fontSize:14 }}
+                  style={{ background:'none', border:'none', cursor:'pointer', color:'#94A3B8', padding:'2px 6px', fontSize:16, lineHeight:1, flexShrink:0 }}
                 >×</button>
               </div>
-              <div style={{ color:'#E2E8F0', fontSize:13, fontWeight:700, marginBottom:8 }}>{selectedAsset.name}</div>
-              {/* Contenido segun perfil */}
+
+              {/* ── CUERPO EN GRID 2 COLUMNAS ──────────────────────────── */}
               {isContratista ? (
-                <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
-                  <span style={{ color:'#FFE000', fontSize:11, fontWeight:900 }}>🔧 DETALLE DE INTERVENCIÓN</span>
-                  {activeOT && <span style={{ color:'#CBD5E1', fontSize:11 }}>{activeOT.titulo || activeOT.equipmentName} ({activeOT.id || activeOT.alertId})</span>}
-                  <span style={{ color:'#10B981', fontSize:11 }}>✅ PTS: {activeOT?.pts || 'Aprobado'}</span>
-                  <span style={{ color:'#FF3333', fontSize:11 }}>🔒 LOTO: Requerido · Candado Rojo</span>
-                  {routeResult && <span style={{ color:'#10B981', fontSize:11 }}>🚶 Ruta: {routeResult.totalDistance}m · ~{estimateMinutes(routeResult.totalDistance)} min</span>}
+                <div style={{ display:'grid', gridTemplateColumns:'repeat(2, minmax(0,1fr))', gap:'5px 12px', fontSize:'11px', lineHeight:'1.3' }}>
+                  {/* Col 1: OT / Operacion */}
+                  <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
+                    <span style={{ color:'#FFE000', fontWeight:900, fontSize:10 }}>🔧 OT / TAREA</span>
+                    <span style={{ color:'#CBD5E1' }}>
+                      {activeOT
+                        ? `${activeOT.titulo || activeOT.equipmentName} (${activeOT.id || activeOT.alertId})`
+                        : 'Inspección &amp; Mant. Preventivo'}
+                    </span>
+                    <span style={{ color:'#10B981' }}>✅ PTS: {activeOT?.pts || 'Aprobado'}</span>
+                    <span style={{ color:'#FF3333' }}>🔒 LOTO: Candado Rojo</span>
+                  </div>
+                  {/* Col 2: Terreno / Ruta */}
+                  <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
+                    <span style={{ color:'#FFE000', fontWeight:900, fontSize:10 }}>⚠ TERRENO</span>
+                    <span style={{ color:'#FFB800' }}>Altura · Ruido &gt;85dB</span>
+                    <span style={{ color:'#00F0FF' }}>EPP: Casco · Resp. · Guantes</span>
+                    {routeResult
+                      ? <span style={{ color:'#10B981' }}>🚶 {routeResult.totalDistance}m · ~{estimateMinutes(routeResult.totalDistance)} min</span>
+                      : <span style={{ color:'#4A6080' }}>Ruta: sin calcular</span>
+                    }
+                  </div>
                 </div>
               ) : relatedWOs.length > 0 ? (
-                <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
-                  <span style={{ color:'#FFE000', fontSize:11, fontWeight:900 }}>📋 ÓRDENES / ALERTAS ACTIVAS:</span>
-                  {relatedWOs.slice(0,3).map(wo => (
-                    <div key={wo.id} style={{ display:'flex', alignItems:'center', gap:6 }}>
-                      <div style={{ width:6, height:6, borderRadius:3, flexShrink:0, backgroundColor: wo.estadoMandante==='ACTIVA'?'#FF3333':wo.status==='TAREA CERRADA'?'#00FF88':'#FFB800' }} />
-                      <span style={{ color:'#CBD5E1', fontSize:11 }}>{wo.alertId||wo.id} — {wo.mandanteStatus||wo.estadoMandante}</span>
-                    </div>
-                  ))}
+                <div style={{ display:'grid', gridTemplateColumns:'repeat(2, minmax(0,1fr))', gap:'5px 12px', fontSize:'11px', lineHeight:'1.3' }}>
+                  {/* Col 1: OTs activas */}
+                  <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
+                    <span style={{ color:'#FFE000', fontWeight:900, fontSize:10 }}>📋 ÓRDENES ACTIVAS</span>
+                    {relatedWOs.slice(0,2).map(wo => (
+                      <div key={wo.id} style={{ display:'flex', alignItems:'center', gap:5 }}>
+                        <div style={{ width:6, height:6, borderRadius:3, flexShrink:0,
+                          backgroundColor: wo.estadoMandante==='ACTIVA'?'#FF3333':wo.status==='TAREA CERRADA'?'#00FF88':'#FFB800' }} />
+                        <span style={{ color:'#CBD5E1', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+                          {wo.alertId||wo.id} — {wo.mandanteStatus||wo.estadoMandante}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  {/* Col 2: Ruta + area */}
+                  <div style={{ display:'flex', flexDirection:'column', gap:3 }}>
+                    <span style={{ color:'#FFE000', fontWeight:900, fontSize:10 }}>📍 UBICACIÓN</span>
+                    <span style={{ color:'#94A3B8' }}>{selectedAsset.area}</span>
+                    {routeResult
+                      ? <span style={{ color:'#10B981' }}>🚶 {routeResult.totalDistance}m · ~{estimateMinutes(routeResult.totalDistance)} min</span>
+                      : <span style={{ color:'#4A6080' }}>Ruta: no calculada</span>
+                    }
+                  </div>
                 </div>
               ) : (
-                <span style={{ color:'#10B981', fontSize:11 }}>✅ Sin Órdenes de Trabajo activas</span>
+                <div style={{ display:'grid', gridTemplateColumns:'repeat(2, minmax(0,1fr))', gap:'5px 12px', fontSize:'11px' }}>
+                  <span style={{ color:'#10B981' }}>✅ Sin Órdenes activas</span>
+                  {routeResult
+                    ? <span style={{ color:'#10B981' }}>🚶 {routeResult.totalDistance}m · ~{estimateMinutes(routeResult.totalDistance)} min</span>
+                    : <span style={{ color:'#4A6080' }}>{selectedAsset.area}</span>
+                  }
+                </div>
               )}
             </div>
           )}
