@@ -1,20 +1,22 @@
 // =============================================================================
 // MobileMapDrawer.js — Envoltorio abatible para el panel lateral del Mapa 3D
-// En escritorio: renderiza children sin cambios.
-// En movil/tablet: botones compactos EN FILA, drawer lateral en landscape,
-// drawer flotante en portrait. Llama onOpenChange(isOpen, isLandscape) para
-// que el padre (SitoTacticalMap) desplace el mapa a la derecha.
+// forwardRef + useImperativeHandle expone toggle() al padre (SitoTacticalMap)
+// para que en landscape el boton quede integrado en la barra superior.
 // SIN transform:rotate — el Canvas WebGL no se rompe.
 // =============================================================================
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useImperativeHandle, forwardRef } from "react";
 
-export default function MobileMapDrawer({
-  children,
-  label         = "\u2630 PANEL",
-  onBack,
-  backLabel     = "\u2190 VOLVER",
-  onOpenChange,   // callback(isOpen: bool, isLandscape: bool)
-}) {
+const MobileMapDrawer = forwardRef(function MobileMapDrawer(
+  {
+    children,
+    label         = "\u2630 PANEL",
+    onBack,
+    backLabel     = "\u2190 VOLVER",
+    onOpenChange,   // callback(isOpen, isLandscape)
+    hideToggleBtn = false, // padre controla el boton toggle (ej. en la barra superior)
+  },
+  ref
+) {
   const [isMobile,    setIsMobile]    = useState(false);
   const [isOpen,      setIsOpen]      = useState(false);
   const [isLandscape, setIsLandscape] = useState(false);
@@ -35,21 +37,27 @@ export default function MobileMapDrawer({
     };
   }, []);
 
-  // Notificar al padre cuando cambia el estado relevante para el offset del mapa
+  // Notificar al padre cuando cambia estado
   useEffect(() => {
     if (onOpenChange) onOpenChange(isOpen, isLandscape);
   }, [isOpen, isLandscape, onOpenChange]);
 
-  // Auto-cierre al tocar un boton o tarjeta dentro del panel
+  // Exponer toggle() al padre via ref
+  useImperativeHandle(ref, () => ({
+    toggle: () => setIsOpen(o => !o),
+    close:  () => setIsOpen(false),
+    isOpen,
+  }), [isOpen]);
+
+  // Auto-cierre al tocar elemento interno
   const handleDrawerClick = (e) => {
     if (e.target.closest("button") || e.target.closest("[data-asset]")) {
       setIsOpen(false);
     }
   };
 
-  // Toggle drawer + orientacion nativa landscape (sin rotate CSS)
-  const handleToggleDrawer = async () => {
-    const next = !isOpen;
+  // Toggle + orientacion nativa landscape (sin rotate CSS)
+  const doToggle = async (next) => {
     setIsOpen(next);
     if (next) {
       try {
@@ -66,19 +74,16 @@ export default function MobileMapDrawer({
     }
   };
 
+  const handleToggle = () => doToggle(!isOpen);
+
   // Escritorio: renderiza children tal cual
   if (!isMobile) return children;
 
-  // ── POSICIONES DINAMICAS segun orientacion ─────────────────────────────────
-  const fabTop  = isLandscape ? "40px" : "50px";
-  const fabSize = isLandscape
-    ? { padding: "5px 10px", fontSize: "11px", minHeight: "32px" }
-    : {};
-
+  // ── POSICIONES segun orientacion ──────────────────────────────────────────
   const drawerStyle = isLandscape
-    ? {   // Columna lateral fija — el mapa se desplaza a la derecha (via padre)
+    ? {   // Columna lateral — el boton toggle esta en la barra superior (hideToggleBtn)
         position:        "fixed",
-        top:             "80px",
+        top:             "8px",
         left:            "12px",
         bottom:          "54px",
         width:           "36vw",
@@ -89,7 +94,7 @@ export default function MobileMapDrawer({
         backgroundColor: "#0B0F17",
         border:          "1px solid #F59E0B",
         borderRadius:    "12px",
-        zIndex:          90,
+        zIndex:          95,
         display:         "flex",
         flexDirection:   "column",
         boxShadow:       "0 8px 32px rgba(0,0,0,0.6)",
@@ -113,20 +118,27 @@ export default function MobileMapDrawer({
         boxSizing:       "border-box",
       };
 
-  // ── RENDER MOVIL / TABLET ──────────────────────────────────────────────────
   return (
     <>
-      {/* FILA DE BOTONES */}
-      <div style={{ ...css.fabRow, top: fabTop }}>
-        <button style={{ ...css.fab, ...fabSize }} onClick={handleToggleDrawer}>
-          {isOpen ? "\u2715 CERRAR" : label}
-        </button>
-        {onBack && (
-          <button style={{ ...css.fab, ...css.fabBack, ...fabSize }} onClick={onBack}>
-            {backLabel}
+      {/* FAB buttons — solo si el padre NO los maneja (portrait o sin hideToggleBtn) */}
+      {!hideToggleBtn && (
+        <div style={{ ...css.fabRow, top: isLandscape ? "40px" : "50px" }}>
+          <button
+            style={{ ...css.fab, ...(isLandscape ? css.fabCompact : {}) }}
+            onClick={handleToggle}
+          >
+            {isOpen ? "\u2715 CERRAR" : label}
           </button>
-        )}
-      </div>
+          {onBack && (
+            <button
+              style={{ ...css.fab, ...css.fabBack, ...(isLandscape ? css.fabCompact : {}) }}
+              onClick={onBack}
+            >
+              {backLabel}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* DRAWER */}
       {isOpen && (
@@ -138,7 +150,9 @@ export default function MobileMapDrawer({
       )}
     </>
   );
-}
+});
+
+export default MobileMapDrawer;
 
 const css = {
   fabRow: {
@@ -163,6 +177,11 @@ const css = {
     minHeight:       "38px",
     cursor:          "pointer",
     whiteSpace:      "nowrap",
+  },
+  fabCompact: {
+    padding:   "5px 12px",
+    fontSize:  "11px",
+    minHeight: "30px",
   },
   fabBack: { borderColor: "#06B6D4", color: "#06B6D4" },
   drawerContent: {

@@ -198,6 +198,7 @@ export default function SitoTacticalMap({
     setDrawerOpen(open);
     setDrawerLandscape(landscape);
   }, []);
+  const drawerRef = useRef(null); // expone toggle() del MobileMapDrawer
 
   // ─── Mode: MANDANTE | CONTRATISTA | EMERGENCIA ────────────────────────────
   const [mapMode, setMapMode] = useState('MANDANTE');
@@ -375,8 +376,10 @@ export default function SitoTacticalMap({
 
           {/* ── LEFT SIDEBAR: MobileMapDrawer (abatible en movil) */}
           <MobileMapDrawer
+            ref={drawerRef}
             label={isContratista ? '☰ OT / RUTA' : '☰ ACTIVOS'}
             onOpenChange={handleDrawerChange}
+            hideToggleBtn={isMobileDevice && isLandscapeMap}
           >
           <View style={styles.leftSidebar}>
             {/* Header */}
@@ -664,6 +667,28 @@ Contacta a tu supervisor.</Text>
                 styles.mapFloatingHeaderText,
                 isMobileDevice && isLandscapeMap && { fontSize: 10 },
               ]}>MAPA DE LA PLANTA — S.I.T.O. v1.0</Text>
+              {/* Boton toggle integrado en header — solo en landscape movil */}
+              {isMobileDevice && isLandscapeMap && (
+                <button
+                  onClick={() => drawerRef.current?.toggle()}
+                  style={{
+                    backgroundColor: 'rgba(5,13,26,0.93)',
+                    border: '1.5px solid #FFE000',
+                    borderRadius: '7px',
+                    color: '#FFE000',
+                    fontSize: '11px',
+                    fontWeight: '900',
+                    padding: '5px 12px',
+                    minHeight: '30px',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    zIndex: 120,
+                    flexShrink: 0,
+                  }}
+                >
+                  {drawerOpen ? '✕ CERRAR' : (isContratista ? '☰ OT / RUTA' : '☰ ACTIVOS')}
+                </button>
+              )}
               {selectedAsset && (
                 <View style={styles.mapSelectedBadge}>
                   <Text style={styles.mapSelectedBadgeText}>▶ {selectedAsset.id}: {selectedAsset.name}</Text>
