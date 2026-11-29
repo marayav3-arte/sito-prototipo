@@ -33,6 +33,7 @@ import { useWorkOrders } from '../context/WorkOrdersContext';
 
 // EPP Dinámico — silhoueta vectorial con protección por tipo de equipo
 import EPPSilhouette from './EPPSilhouette';
+import MobileMapDrawer from './MobileMapDrawer';
 
 // ─── CONSTANTS ─────────────────────────────────────────────────────────────
 const PLANT_IMAGE = require('../../assets/planta-layout.png');
@@ -343,7 +344,11 @@ export default function SitoTacticalMap({
         <View style={[styles.splitContainer, tabMode && styles.splitContainerTab]}>
 
 
-          {/* ── LEFT SIDEBAR TACTICAL PANEL ──────────────────────────── */}
+          {/* ── LEFT SIDEBAR: MobileMapDrawer (abatible en movil) */}
+          <MobileMapDrawer
+            label={isContratista ? '☰ OT / RUTA' : '☰ ACTIVOS'}
+            onBack={tabMode && onNavigateToInicio ? onNavigateToInicio : onClose}
+          >
           <View style={styles.leftSidebar}>
             {/* Header */}
             <View style={[styles.sidebarHeader, isContratista && styles.sidebarHeaderContratista]}>
@@ -595,6 +600,7 @@ Contacta a tu supervisor.</Text>
               </Text>
             </TouchableOpacity>
           </View>
+          </MobileMapDrawer>
 
           {/* ── RIGHT MAP CANVAS AREA ─────────────────────────────────── */}
           <View style={styles.mapCanvasArea}>
