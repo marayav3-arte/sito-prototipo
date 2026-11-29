@@ -2,8 +2,7 @@
 // MobileMapDrawer.js — Envoltorio abatible para el panel lateral del Mapa 3D
 // En escritorio: renderiza children sin cambios.
 // En movil/tablet: botones compactos EN FILA debajo del titulo (top:50px),
-// drawer flotante en top:96px. Usa divs/buttons nativos con position:fixed
-// para garantizar visibilidad sobre el Canvas WebGL.
+// drawer flotante en top:96px. Usa divs/buttons nativos con position:fixed.
 // =============================================================================
 import React, { useState, useEffect } from "react";
 
@@ -20,6 +19,13 @@ export default function MobileMapDrawer({ children, label = "\u2630 PANEL", onBa
 
   // Escritorio: renderiza children tal cual
   if (!isMobile) return children;
+
+  // Cierra el drawer si el usuario toca un boton o tarjeta dentro del panel
+  const handleDrawerClick = (e) => {
+    if (e.target.closest("button") || e.target.closest("[data-asset]")) {
+      setIsOpen(false);
+    }
+  };
 
   // ── MOVIL / TABLET ──────────────────────────────────────────────────────────
   return (
@@ -39,10 +45,8 @@ export default function MobileMapDrawer({ children, label = "\u2630 PANEL", onBa
       {/* ── DRAWER (top: 96px, debajo de la fila de botones) ── */}
       {isOpen && (
         <div style={css.drawer}>
-          <button style={css.closeBtn} onClick={() => setIsOpen(false)}>
-            \u2715 OCULTAR MENU
-          </button>
-          <div style={css.drawerContent}>
+          {/* Contenido del panel — ancho completo, auto-cierre al tocar equipo */}
+          <div style={css.drawerContent} onClick={handleDrawerClick}>
             {children}
           </div>
         </div>
@@ -82,7 +86,7 @@ const css = {
     borderColor: "#06B6D4",
     color: "#06B6D4",
   },
-  // Drawer — arranca en top:96px (debajo de titulo 44px + fila botones ~38px + gap 14px)
+  // Drawer — top:96px (debajo de titulo 44px + fila botones ~38px + gap 14px)
   drawer: {
     position: "fixed",
     top: "96px",
@@ -98,25 +102,15 @@ const css = {
     display: "flex",
     flexDirection: "column",
     boxShadow: "0 8px 32px rgba(0,0,0,0.6)",
+    boxSizing: "border-box",
   },
-  closeBtn: {
-    backgroundColor: "#06B6D4",
-    color: "#000000",
-    fontWeight: "900",
-    fontSize: "13px",
-    letterSpacing: "0.5px",
-    border: "none",
-    borderRadius: "10px 10px 0 0",
-    padding: "10px 16px",
-    cursor: "pointer",
-    width: "100%",
-    textAlign: "center",
-    flexShrink: 0,
-  },
+  // Contenedor interno: ancho completo sin desbordes
   drawerContent: {
-    flex: 1,
-    overflowY: "auto",
-    color: "#F8FAFC",
     width: "100%",
+    maxWidth: "100%",
+    minWidth: 0,
+    boxSizing: "border-box",
+    color: "#F8FAFC",
+    overflowX: "hidden",
   },
 };
