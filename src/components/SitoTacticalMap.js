@@ -832,8 +832,8 @@ Contacta a tu supervisor.</Text>
                 })()}
               </svg>
 
-              {/* CAPA 2 — Asset detail panel (popup over map) */}
-              {showAssetPanel && selectedAsset && (
+              {/* CAPA 2 — Asset detail panel (popup over map, desktop/landscape only) */}
+              {showAssetPanel && selectedAsset && !(isMobileDevice && !isLandscapeMap) && (
                 <View style={styles.assetDetailPanel}>
                   <View style={styles.assetDetailHeader}>
                     <View style={[styles.assetDetailAreaDot, { backgroundColor: AREA_COLORS[selectedAsset.area] || '#00E5FF' }]} />
@@ -929,6 +929,56 @@ Contacta a tu supervisor.</Text>
             </View>
 
           </View>
+
+          {/* Tarjeta de detalle anclada DEBAJO del visor — solo portrait movil */}
+          {showAssetPanel && selectedAsset && isMobileDevice && !isLandscapeMap && (
+            <div style={{
+              width: '100%',
+              maxHeight: '34vh',
+              overflowY: 'auto',
+              backgroundColor: '#0B0F17',
+              borderTop: '1px solid #38BDF8',
+              padding: '10px 12px',
+              zIndex: 85,
+              boxSizing: 'border-box',
+              flexShrink: 0,
+            }}>
+              {/* Header con boton cerrar */}
+              <div style={{ display:'flex', flexDirection:'row', alignItems:'center', gap:6, marginBottom:6 }}>
+                <div style={{ width:8, height:8, borderRadius:4, backgroundColor: AREA_COLORS[selectedAsset.area] || '#00E5FF', flexShrink:0 }} />
+                <span style={{ color:'#00E5FF', fontSize:12, fontWeight:900, letterSpacing:0.5, flex:1 }}>{selectedAsset.id}</span>
+                <span style={{ color:'#6A84A0', fontSize:10, flex:2 }}>{selectedAsset.area}</span>
+                <button
+                  onClick={() => setShowAssetPanel(false)}
+                  style={{ background:'none', border:'none', cursor:'pointer', color:'#FFFFFF', padding:'2px 6px', fontSize:14 }}
+                >×</button>
+              </div>
+              <div style={{ color:'#E2E8F0', fontSize:13, fontWeight:700, marginBottom:8 }}>{selectedAsset.name}</div>
+              {/* Contenido segun perfil */}
+              {isContratista ? (
+                <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
+                  <span style={{ color:'#FFE000', fontSize:11, fontWeight:900 }}>🔧 DETALLE DE INTERVENCIÓN</span>
+                  {activeOT && <span style={{ color:'#CBD5E1', fontSize:11 }}>{activeOT.titulo || activeOT.equipmentName} ({activeOT.id || activeOT.alertId})</span>}
+                  <span style={{ color:'#10B981', fontSize:11 }}>✅ PTS: {activeOT?.pts || 'Aprobado'}</span>
+                  <span style={{ color:'#FF3333', fontSize:11 }}>🔒 LOTO: Requerido · Candado Rojo</span>
+                  {routeResult && <span style={{ color:'#10B981', fontSize:11 }}>🚶 Ruta: {routeResult.totalDistance}m · ~{estimateMinutes(routeResult.totalDistance)} min</span>}
+                </div>
+              ) : relatedWOs.length > 0 ? (
+                <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
+                  <span style={{ color:'#FFE000', fontSize:11, fontWeight:900 }}>📋 ÓRDENES / ALERTAS ACTIVAS:</span>
+                  {relatedWOs.slice(0,3).map(wo => (
+                    <div key={wo.id} style={{ display:'flex', alignItems:'center', gap:6 }}>
+                      <div style={{ width:6, height:6, borderRadius:3, flexShrink:0, backgroundColor: wo.estadoMandante==='ACTIVA'?'#FF3333':wo.status==='TAREA CERRADA'?'#00FF88':'#FFB800' }} />
+                      <span style={{ color:'#CBD5E1', fontSize:11 }}>{wo.alertId||wo.id} — {wo.mandanteStatus||wo.estadoMandante}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <span style={{ color:'#10B981', fontSize:11 }}>✅ Sin Órdenes de Trabajo activas</span>
+              )}
+            </div>
+          )}
+
           </div>
         </View>
       </View>
